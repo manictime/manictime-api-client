@@ -5,7 +5,7 @@ namespace ManicTime.Api.Client.Commands.Auth.Login
 {
     public static class Browser
     {
-        public static void OpenLoginPage(string authorizationEndpoint, string nonce, string state, string codeChallenge, string clientId, string redirectUri)
+        public static void OpenLoginPage(string authorizationEndpoint, string nonce, string state, string codeChallenge, string clientId, string scope, string redirectUri)
         {
             string authorizationUrl = authorizationEndpoint +
                 "?response_type=code" +
@@ -14,7 +14,7 @@ namespace ManicTime.Api.Client.Commands.Auth.Login
                 $"&code_challenge={Uri.EscapeDataString(codeChallenge)}" +
                 "&code_challenge_method=S256" +
                 $"&client_id={Uri.EscapeDataString(clientId)}" +
-                "&scope=openid+profile+api:read+api:write+offline_access" +
+                $"&scope={Uri.EscapeDataString(scope)}" +
                 $"&redirect_uri={Uri.EscapeDataString(redirectUri)}";
             Process.Start(new ProcessStartInfo { FileName = authorizationUrl, UseShellExecute = true });
         }

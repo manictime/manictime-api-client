@@ -6,21 +6,21 @@ namespace ManicTime.Api.Client.Commands.Auth.Login
 {
     public class LoginCommand : Command
     {
-        public LoginCommand() : base("login", "Perform login [cloud or server with ManicTime users only]")
+        public LoginCommand() : base("login", "Perform login")
         {
-            AddOption(new Option<string>("--client-id", "Client ID [cloud only, required]"));
-            AddOption(new Option<string>("--client-secret", "Client secret [cloud only, required]"));
+            AddOption(new Option<string>("--client-id", "Client ID [cloud or new sign-in system]"));
+            AddOption(new Option<string>("--client-secret", "Client secret [not needed for a native application on a server]"));
             AddOption(new Option<string>("--callback-url",
-                $"Callback URL where mtapi will listen for authorization code (default: {Urls.DefaultCallback}) [cloud only, required]"));
-            AddOption(new Option<string>("--server-url", "Server URL [server only, required]"));
-            AddOption(new Option<string>("--username", "Username [server only, optional]"));
-            AddOption(new Option<string>("--password", "Password [server only, optional]"));
+                $"Callback URL where mtapi will listen for authorization code (default: {Urls.DefaultCallback}) [cloud or new sign-in system]"));
+            AddOption(new Option<string>("--server-url", "Server URL [server only]"));
+            AddOption(new Option<string>("--username", "Username [old sign-in system with ManicTime users]"));
+            AddOption(new Option<string>("--password", "Password [old sign-in system with ManicTime users]"));
 
             AddValidator(new CommandValidator()
                 .AddAnyRequired("--client-id", "--server-url")
-                .AddConditionalRequired("--client-id", "--client-secret")
-                .AddConditionalNotAllowed("--client-id", "--server-url", "--username", "--password")
-                .AddConditionalNotAllowed("--server-url", "--client-secret", "--callback-url")
+                .AddConditionalRequired("!--server-url", "--client-secret")
+                .AddConditionalNotAllowed("--client-id", "--username", "--password")
+                .AddConditionalNotAllowed("!--client-id", "--client-secret", "--callback-url")
                 .Validate);
 
             Handler = CommandHandler.Create<string, string, string, string, string, string>(HandleAsync);
@@ -28,9 +28,9 @@ namespace ManicTime.Api.Client.Commands.Auth.Login
 
         private Task HandleAsync(string clientId, string clientSecret, string callbackUrl, string serverUrl, string username, string password)
         {
-            if (serverUrl == null)
-                return CloudLoginHandler.HandleAsync(clientId, clientSecret, callbackUrl);
-            return ServerLoginHandler.HandleAsync(serverUrl, username, password);
+            if (clientId != null)
+                return BrowserLoginHandler.HandleAsync(serverUrl, clientId, clientSecret, callbackUrl);
+            return PasswordLoginHandler.HandleAsync(serverUrl, username, password);
         }
     }
 }

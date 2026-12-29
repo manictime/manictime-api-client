@@ -10,7 +10,10 @@ using System.Threading.Tasks;
 
 namespace ManicTime.Api.Client.Commands.Auth.Login
 {
-    public static class ServerLoginHandler
+    /// <summary>
+    /// Login with a username and password, for servers with the old sign-in system.
+    /// </summary>
+    public static class PasswordLoginHandler
     {
         public static async Task HandleAsync(string serverUrl, string username, string password)
         {
@@ -38,6 +41,15 @@ namespace ManicTime.Api.Client.Commands.Auth.Login
                 JsonElement error = await tokenEndpointResponse.Content.ReadFromJsonAsync<JsonElement>();
                 if (string.Equals(error.GetProperty("error").GetString(), "invalid_grant", StringComparison.OrdinalIgnoreCase))
                     throw new HttpRequestException("Invalid username or password", null, HttpStatusCode.BadRequest);
+            }
+
+            if (tokenEndpointResponse.StatusCode == HttpStatusCode.Forbidden)
+            {
+                string error = await tokenEndpointResponse.Content.ReadAsStringAsync();
+                if (error.Contains("Authentication/ClientUpgradeRequired"))
+                    throw new InvalidOperationException(
+                        "The server uses the new sign-in system, which does not accept a username and password here. " +
+                        "Login with --client-id, or use an API token as --access-token.");
             }
 
             tokenEndpointResponse.EnsureSuccessStatusCode();

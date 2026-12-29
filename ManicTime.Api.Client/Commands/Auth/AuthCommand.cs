@@ -6,7 +6,7 @@ namespace ManicTime.Api.Client.Commands.Auth
 {
     public class AuthCommand : Command
     {
-        public AuthCommand() : base("auth", "Login, get authorization tokens [cloud or server with ManicTime users only]")
+        public AuthCommand() : base("auth", "Login, get authorization tokens")
         {
             AddCommand(new LoginCommand());
             AddCommand(new RefreshCommand());

@@ -15,10 +15,12 @@ namespace ManicTime.Api.Client.Commands.Auth.Login
 
             string[] authenticateHeaders = GetAuthenticationTypes(serverResponse.Headers);
 
+            // A server with the new sign-in system sends Bearer together with Negotiate and NTLM.
+            if (IsOAuthAuthentication(authenticateHeaders))
+                return;
             if (IsWindowsAuthentication(authenticateHeaders))
                 throw new InvalidOperationException("Server is configured with Windows authentication. Login not required.");
-            if (!IsOAuthAuthentication(authenticateHeaders))
-                throw new InvalidOperationException($"Unknown authentication method: {serverResponse.Headers.WwwAuthenticate}");
+            throw new InvalidOperationException($"Unknown authentication method: {serverResponse.Headers.WwwAuthenticate}");
         }
 
         private static string[] GetAuthenticationTypes(HttpResponseHeaders headers)

@@ -11,8 +11,10 @@ namespace ManicTime.Api.Client.Commands
         
         public static readonly string Profile = "https://api.manictime.com/v1/profile";
 
-        public static readonly string OpenIdConnectConfiguration = Combine(Auth, ".well-known/openid-configuration");
-        
+        // The configuration is next to the API: https://server/api -> https://server/.well-known/openid-configuration
+        public static string OpenIdConnectConfiguration(string serverUrl) =>
+            new Uri(new Uri((serverUrl ?? Auth).TrimEnd('/')), ".well-known/openid-configuration").ToString();
+
         public static string Home(string serverUrl) =>
             Combine(serverUrl, "api");
 
