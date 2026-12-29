@@ -14,7 +14,7 @@ namespace ManicTime.Api.Client.Commands.Auth.Login
                 $"&code_challenge={Uri.EscapeDataString(codeChallenge)}" +
                 "&code_challenge_method=S256" +
                 $"&client_id={Uri.EscapeDataString(clientId)}" +
-                "&scope=openid+profile+manictimeapi+offline_access" +
+                "&scope=openid+profile+api:read+api:write+offline_access" +
                 $"&redirect_uri={Uri.EscapeDataString(redirectUri)}";
             Process.Start(new ProcessStartInfo { FileName = authorizationUrl, UseShellExecute = true });
         }
